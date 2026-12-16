@@ -81,8 +81,9 @@ class OrderController extends Controller
         $request->validate([
             'status' => 'required|in:pending,confirmed,processing,shipped,delivered,cancelled,returned,return_requested,return_rejected,completed',
             'return_rejection_reason' => 'nullable|string',
-            'tracking_number' => 'nullable|required_if:status,shipped|string',
-            'tracking_link' => 'nullable|string'
+            'tracking_number' => 'nullable|string',
+            'tracking_link' => 'nullable|string',
+            'shipment_method' => 'nullable|in:manual,shiprocket'
         ]);
 
         $data = ['status' => $request->status];
@@ -91,8 +92,34 @@ class OrderController extends Controller
             if (!$order->shipped_at) {
                 $data['shipped_at'] = now();
             }
-            $data['tracking_number'] = $request->tracking_number;
-            $data['tracking_link'] = $request->tracking_link;
+            
+            $data['shipment_method'] = $request->input('shipment_method', 'manual');
+            
+            if ($data['shipment_method'] === 'shiprocket') {
+                try {
+                    $shiprocketService = app(\App\Services\ShiprocketService::class);
+                    $shiprocketOrder = $shiprocketService->createOrder($order);
+                    $shipmentId = $shiprocketOrder['shipment_id'] ?? $shiprocketOrder['response']['data']['shipment_id'] ?? null;
+                    
+                    if ($shipmentId) {
+                        $data['shiprocket_order_id'] = $shiprocketOrder['order_id'] ?? null;
+                        $data['shiprocket_shipment_id'] = $shipmentId;
+                        
+                        $awbResult = $shiprocketService->generateAWB($shipmentId);
+                        
+                        $data['tracking_number'] = $awbResult['awb_code'];
+                        $data['tracking_link'] = $awbResult['tracking_url'];
+                    } else {
+                        return back()->with('error', 'Shiprocket order created but no shipment ID returned.');
+                    }
+                } catch (\Exception $e) {
+                    return back()->with('error', 'Shiprocket Error: ' . $e->getMessage());
+                }
+            } else {
+                $request->validate(['tracking_number' => 'required|string']);
+                $data['tracking_number'] = $request->tracking_number;
+                $data['tracking_link'] = $request->tracking_link;
+            }
         }
 
         if ($request->status === 'delivered' && !$order->delivered_at) {

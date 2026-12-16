@@ -37,9 +37,11 @@
 
                         {{-- Thumbnail column --}}
                         <div class="dpz-thumbs" id="dpzThumbs">
-                            <div class="dpz-thumb active" data-src="{{ $product->image ? asset('storage/' . $product->image) : asset('assets/images/product/product1.jpg') }}">
-                                <img src="{{ $product->image ? asset('storage/' . $product->image) : asset('assets/images/product/product1.jpg') }}" alt="{{ $product->name }}">
+                            @if($product->image)
+                            <div class="dpz-thumb active" data-src="{{ asset('storage/' . $product->image) }}">
+                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                             </div>
+                            @endif
                             @if(!empty($product->gallery_images) && count($product->gallery_images) > 0)
                             @foreach($product->gallery_images as $gi)
                             <div class="dpz-thumb" data-src="{{ asset('storage/' . $gi) }}">
@@ -64,10 +66,18 @@
 
                             {{-- Image + tracking lens (preview is a fixed sibling) --}}
                             <div class="dpz-img-wrap {{ $product->stock_quantity <= 0 ? 'out-of-stock' : '' }}" id="dpzImgWrap">
+                                @if(!$product->image && empty($product->gallery_images))
+                                <div class="no-image-placeholder d-flex flex-column align-items-center justify-content-center" style="height: 100%; min-height: 400px; background-color: #f8f9fa; color: #adb5bd; border-radius: 8px; width: 100%;">
+                                    <i class="far fa-image fa-4x mb-3"></i>
+                                    <h5 class="text-muted">No Image Available</h5>
+                                </div>
+                                <img id="mainProductImage" src="" alt="{{ $product->name }}" class="dpz-img" style="display: none;">
+                                @else
                                 <img id="mainProductImage"
-                                    src="{{ $product->image ? asset('storage/' . $product->image) : asset('assets/images/product/product1.jpg') }}"
+                                    src="{{ $product->image ? asset('storage/' . $product->image) : asset('storage/' . $product->gallery_images[0]) }}"
                                     alt="{{ $product->name }}"
                                     class="dpz-img">
+                                @endif
                                 {{-- Tracking lens only --}}
                                 <div id="dpzLens"></div>
                                 @if($product->stock_quantity <= 0)
@@ -307,7 +317,7 @@
                                     mainImageEl.src = newImage;
                                 } else if (mainImageEl) {
                                     // Fallback to default product image
-                                    mainImageEl.src = "{{ $product->image ? asset('storage/' . $product->image) : asset('assets/images/product/product1.jpg') }}";
+                                    mainImageEl.src = "{{ $product->image ? asset('storage/' . $product->image) : '' }}";
                                 }
 
                                 let preview = document.getElementById('dpzPreview');
@@ -370,9 +380,9 @@
                         @endif
 
                         <!-- Description -->
-                        <p class="product-page-description mb-4">
-                            {{ $product->description ? $product->description : ($product->short_description ? $product->short_description : 'No description available.') }}
-                        </p>
+                        <div class="product-page-description mb-4">
+                            {!! $product->description ? $product->description : ($product->short_description ? $product->short_description : 'No description available.') !!}
+                        </div>
 
                         <!-- Quantity Selector and Action Buttons inside Single Form -->
                         @if($product->stock_quantity > 0)

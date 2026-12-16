@@ -252,7 +252,69 @@
                     @if ($order->status === 'confirmed' || $order->status === 'pending')
                     <button type="submit" name="status" value="processing" class="btn btn-success w-100 mb-2">Accept Order (Processing)</button>
                     @elseif ($order->status === 'processing')
-                    <button type="button" id="shipOrderBtn" class="btn btn-primary w-100 mb-2">Ship Order</button>
+                    <div class="border rounded p-3 mb-3 bg-light text-start">
+                        <h6 class="fw-bold mb-3">Shipment Method</h6>
+                        
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="shipment_method" id="method_manual" value="manual" checked onchange="toggleShipmentFields()">
+                            <label class="form-check-label" for="method_manual">
+                                Manual (Enter Tracking Manually)
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="shipment_method" id="method_shiprocket" value="shiprocket" onchange="toggleShipmentFields()">
+                            <label class="form-check-label" for="method_shiprocket">
+                                Shiprocket API (Auto-Generate AWB)
+                            </label>
+                        </div>
+                        
+                        <div id="manual_shipment_fields">
+                            <div class="mb-2">
+                                <label for="tracking_number" class="form-label small fw-bold">Tracking ID / Number <span class="text-danger">*</span></label>
+                                <input type="text" name="tracking_number" id="tracking_number" class="form-control form-control-sm" placeholder="Enter tracking ID">
+                            </div>
+                            <div class="mb-3">
+                                <label for="tracking_link" class="form-label small fw-bold">Tracking Link (Optional)</label>
+                                <input type="url" name="tracking_link" id="tracking_link" class="form-control form-control-sm" placeholder="Enter tracking URL">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" name="status" value="shipped" id="shipSubmitBtn" class="btn btn-primary w-100" onclick="return validateManualShipment()">
+                            Ship Order (Manual)
+                        </button>
+                    </div>
+
+                    <script>
+                        function toggleShipmentFields() {
+                            const method = document.querySelector('input[name="shipment_method"]:checked').value;
+                            const manualFields = document.getElementById('manual_shipment_fields');
+                            const submitBtn = document.getElementById('shipSubmitBtn');
+                            
+                            if (method === 'shiprocket') {
+                                manualFields.style.display = 'none';
+                                submitBtn.innerText = 'Create Shiprocket Shipment';
+                                submitBtn.classList.replace('btn-primary', 'btn-warning');
+                            } else {
+                                manualFields.style.display = 'block';
+                                submitBtn.innerText = 'Ship Order (Manual)';
+                                submitBtn.classList.replace('btn-warning', 'btn-primary');
+                            }
+                        }
+                        
+                        function validateManualShipment() {
+                            const method = document.querySelector('input[name="shipment_method"]:checked').value;
+                            if (method === 'manual') {
+                                const trackingId = document.getElementById('tracking_number').value.trim();
+                                if (!trackingId) {
+                                    alert('Tracking ID is required for manual shipments.');
+                                    return false;
+                                }
+                            } else {
+                                return confirm('Are you sure you want to generate a Shiprocket shipment? This will assign a courier and create an AWB.');
+                            }
+                            return true;
+                        }
+                    </script>
                     @elseif ($order->status === 'shipped')
                     <button type="submit" name="status" value="delivered" class="btn btn-success w-100 mb-2">Mark Delivered</button>
                     @endif
@@ -301,81 +363,5 @@
 </div>
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const shipBtn = document.getElementById('shipOrderBtn');
-    if (shipBtn) {
-        shipBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            Swal.fire({
-                title: 'Ship Order',
-                html: `
-                    <div class="text-start mb-3">
-                        <label for="swal-tracking-id" class="form-label fw-bold">Tracking ID / Number (Required)</label>
-                        <input type="text" id="swal-tracking-id" class="form-control" placeholder="Enter tracking ID/number">
-                    </div>
-                    <div class="text-start">
-                        <label for="swal-tracking-link" class="form-label fw-bold">Tracking Link (Optional)</label>
-                        <input type="text" id="swal-tracking-link" class="form-control" placeholder="Enter tracking URL or details">
-                    </div>
-                `,
-                showCancelButton: true,
-                confirmButtonColor: '#134e5e',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Confirm Shipment',
-                cancelButtonText: 'Cancel',
-                preConfirm: () => {
-                    const trackingId = document.getElementById('swal-tracking-id').value.trim();
-                    const trackingLink = document.getElementById('swal-tracking-link').value.trim();
-                    if (!trackingId) {
-                        Swal.showValidationMessage('Tracking ID is required');
-                        return false;
-                    }
-                    return { tracking_number: trackingId, tracking_link: trackingLink };
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const form = document.createElement('form');
-                    form.method = 'POST';
-                    form.action = "{{ route('admin.orders.updateStatus', $order) }}";
-                    
-                    const csrfToken = document.createElement('input');
-                    csrfToken.type = 'hidden';
-                    csrfToken.name = '_token';
-                    csrfToken.value = "{{ csrf_token() }}";
-                    form.appendChild(csrfToken);
-                    
-                    const methodField = document.createElement('input');
-                    methodField.type = 'hidden';
-                    methodField.name = '_method';
-                    methodField.value = 'PATCH';
-                    form.appendChild(methodField);
-                    
-                    const statusField = document.createElement('input');
-                    statusField.type = 'hidden';
-                    statusField.name = 'status';
-                    statusField.value = 'shipped';
-                    form.appendChild(statusField);
-                    
-                    const trackingIdField = document.createElement('input');
-                    trackingIdField.type = 'hidden';
-                    trackingIdField.name = 'tracking_number';
-                    trackingIdField.value = result.value.tracking_number;
-                    form.appendChild(trackingIdField);
-                    
-                    const trackingLinkField = document.createElement('input');
-                    trackingLinkField.type = 'hidden';
-                    trackingLinkField.name = 'tracking_link';
-                    trackingLinkField.value = result.value.tracking_link;
-                    form.appendChild(trackingLinkField);
-                    
-                    document.body.appendChild(form);
-                    form.submit();
-                }
-            });
-        });
-    }
-});
-</script>
 @endpush
 @endsection

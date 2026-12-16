@@ -46,8 +46,8 @@ Route::get('product/{slug}', [FrontendProductController::class, 'show'])->name('
 Route::get('search/autocomplete', [FrontendProductController::class, 'searchAutocomplete'])->name('search.autocomplete');
 
 Route::get('categories', [FrontendProductController::class, 'categories'])->name('categories');
-Route::get('category/{slug}', [FrontendProductController::class, 'category'])->name('category.show');
-Route::get('sub-category/{slug}', [FrontendProductController::class, 'subcategory'])->name('subcategory.show');
+
+
 
 // ================= Blog Section =====================
 Route::get('blogs', [FrontendBlogController::class, 'allBlogs'])->name('blog.index');
@@ -297,6 +297,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('sales-report/export', [SalesReportController::class, 'exportData'])->name('sales-report.export');
     });
 });
+
+Route::get('{slug}', [FrontendProductController::class, 'category'])->name('category.show');
+Route::get('{category_slug}/{slug}', [FrontendProductController::class, 'subcategory'])->name('subcategory.show');
 
 Route::get('/clear-cache', function () {
     \Illuminate\Support\Facades\Artisan::call('cache:clear');

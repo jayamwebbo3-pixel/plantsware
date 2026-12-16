@@ -102,7 +102,7 @@ class ProductController extends Controller
         return view('view.productcategory', compact('category', 'categories', 'products', 'filterCounts', 'minPrice', 'maxPrice'));
     }
 
-    public function subcategory(Request $request, $slug)
+    public function subcategory(Request $request, $category_slug, $slug)
     {
         $subcategory = Subcategory::where('slug', $slug)->where('is_active', true)->firstOrFail();
         $categories  = Category::where('is_active', true)->orderBy('sort_order')->get();

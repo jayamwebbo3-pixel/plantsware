@@ -204,8 +204,8 @@
                             @endphp
 
                             <!-- Garden Products Dropdown -->
-                            <li class="dropdown m1 level-1 font-weight-bolderer {{ ($gardenCategory && (Request::is('category/' . $gardenCategory->slug) || (Request::is('sub-category/*') && $gardenCategory->subcategories->contains('slug', request()->segment(2))))) ? 'active' : '' }}">
-                                <a class="dropdown-toggle" href="{{ $gardenCategory ? route('category.show', $gardenCategory->slug) : '#' }}" role="button" data-toggle="dropdown" aria-expanded="false">
+                            <li class="dropdown m1 level-1 font-weight-bolderer {{ ($gardenCategory && (Request::is($gardenCategory->slug) || (Request::is('sub-category/*') && $gardenCategory->subcategories->contains('slug', request()->segment(2))))) ? 'active' : '' }}">
+                                <a class="dropdown-toggle" href="{{ $gardenCategory ? route('category.show', $gardenCategory->slug) : '#' }}" role="button" aria-expanded="false">
                                     Garden Products
                                 </a>
                                 <ul class="dropdown-menu p-3">
@@ -213,7 +213,7 @@
                                     <ul class="list-unstyled">
                                         @foreach($gardenCategory->subcategories as $sub)
                                         <li class="h_title">
-                                            <a href="{{ route('subcategory.show', $sub->slug) }}" class="{{ Request::is('sub-category/' . $sub->slug) ? 'active' : '' }}">
+                                            <a href="{{ route('subcategory.show', [$gardenCategory->slug, $sub->slug]) }}" class="{{ Request::is($gardenCategory->slug . '/' . $sub->slug) ? 'active' : '' }}">
                                                 {{ $sub->name }}
                                             </a>
                                         </li>
@@ -226,8 +226,8 @@
                             </li>
 
                             <!-- Planted Aquarium Products Dropdown -->
-                            <li class="dropdown m1 level-1 font-weight-bolderer {{ ($aquariumCategory && (Request::is('category/' . $aquariumCategory->slug) || (Request::is('sub-category/*') && $aquariumCategory->subcategories->contains('slug', request()->segment(2))))) ? 'active' : '' }}">
-                                <a class="dropdown-toggle" href="{{ $aquariumCategory ? route('category.show', $aquariumCategory->slug) : '#' }}" role="button" data-toggle="dropdown" aria-expanded="false">
+                            <li class="dropdown m1 level-1 font-weight-bolderer {{ ($aquariumCategory && (Request::is($aquariumCategory->slug) || (Request::is('sub-category/*') && $aquariumCategory->subcategories->contains('slug', request()->segment(2))))) ? 'active' : '' }}">
+                                <a class="dropdown-toggle" href="{{ $aquariumCategory ? route('category.show', $aquariumCategory->slug) : '#' }}" role="button" aria-expanded="false">
                                     Planted Aquarium Products
                                 </a>
                                 <ul class="dropdown-menu p-3">
@@ -235,7 +235,7 @@
                                     <ul class="list-unstyled">
                                         @foreach($aquariumCategory->subcategories as $sub)
                                         <li class="h_title">
-                                            <a href="{{ route('subcategory.show', $sub->slug) }}" class="{{ Request::is('sub-category/' . $sub->slug) ? 'active' : '' }}">
+                                            <a href="{{ route('subcategory.show', [$aquariumCategory->slug, $sub->slug]) }}" class="{{ Request::is($aquariumCategory->slug . '/' . $sub->slug) ? 'active' : '' }}">
                                                 {{ $sub->name }}
                                             </a>
                                         </li>
@@ -248,8 +248,8 @@
                             </li>
 
                             <!-- Natural Products Dropdown -->
-                            <li class="dropdown m1 level-1 font-weight-bolderer {{ ($naturalCategory && (Request::is('category/' . $naturalCategory->slug) || (Request::is('sub-category/*') && $naturalCategory->subcategories->contains('slug', request()->segment(2))))) ? 'active' : '' }}">
-                                <a class="dropdown-toggle" href="{{ $naturalCategory ? route('category.show', $naturalCategory->slug) : '#' }}" role="button" data-toggle="dropdown" aria-expanded="false">
+                            <li class="dropdown m1 level-1 font-weight-bolderer {{ ($naturalCategory && (Request::is($naturalCategory->slug) || (Request::is('sub-category/*') && $naturalCategory->subcategories->contains('slug', request()->segment(2))))) ? 'active' : '' }}">
+                                <a class="dropdown-toggle" href="{{ $naturalCategory ? route('category.show', $naturalCategory->slug) : '#' }}" role="button" aria-expanded="false">
                                     Natural Products
                                 </a>
                                 <ul class="dropdown-menu p-3">
@@ -257,7 +257,7 @@
                                     <ul class="list-unstyled">
                                         @foreach($naturalCategory->subcategories as $sub)
                                         <li class="h_title">
-                                            <a href="{{ route('subcategory.show', $sub->slug) }}" class="{{ Request::is('sub-category/' . $sub->slug) ? 'active' : '' }}">
+                                            <a href="{{ route('subcategory.show', [$naturalCategory->slug, $sub->slug]) }}" class="{{ Request::is($naturalCategory->slug . '/' . $sub->slug) ? 'active' : '' }}">
                                                 {{ $sub->name }}
                                             </a>
                                         </li>

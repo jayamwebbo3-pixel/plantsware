@@ -114,7 +114,7 @@ section {
     background: var(--bg-white);
     padding: 15px 0;
     position: relative;
-    z-index: 998;
+    /* z-index: 997; */
 }
 .header-top .dropdown-menu {
     z-index: 1110;
@@ -241,7 +241,7 @@ section {
     background: #f4f5f2; /* Light greyish-green */
     border-bottom: 1px solid var(--border-color);
     position: relative;
-    z-index: 997; /* Ensure header creates a stacking context above page content */
+    z-index: 995; /* Ensure header creates a stacking context above page content */
 }
 .main-menu {
     display: flex;
@@ -280,6 +280,11 @@ section {
     background-color: var(--primary-hover) !important;
     color: #fff;
 }
+
+.about-text-wrapper p{
+	font-size:15px;
+}
+
 /* Desktop Dropdown Hover */
 @media (min-width: 1200px) {
     .dropdown {
@@ -1946,7 +1951,7 @@ section:has(.product-swiper) {
 .glassmorphic-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08); }
 
 .about-image-wrapper { position: relative; border-radius: 16px; z-index: 1; }
-/* .about-image-wrapper::before { content: ''; position: absolute; top: -15px; right: -15px; width: 100%; height: 100%; border: 3px solid #2e6a39; border-radius: 16px; z-index: -1; opacity: 0.2; } */
+.about-image-wrapper::before { content: ''; position: absolute; top: -15px; right: -15px; width: 100%; height: 100%; border: 3px solid #2e6a39; border-radius: 16px; z-index: -1; opacity: 0.2; }
 .about-image.glassmorphic-border { padding: 10px; background: rgba(255,255,255,0.4); backdrop-filter: blur(10px); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); position: relative; }
 .about-experience-badge { position: absolute; bottom: 30px; left: -20px; background: #fff; padding: 15px 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 15px; border-left: 5px solid #2e6a39; animation: float 6s ease-in-out infinite; }
 .exp-years { font-size: 2.5rem; font-weight: 800; color: #2e6a39; line-height: 1; }
@@ -1998,9 +2003,7 @@ section:has(.product-swiper) {
     font-weight: 700;
     z-index: 2;
 }
-.about-text-wrapper p{
-    font-size:16px;
-}
+
 /* ==========================================================================
    LEAF PRELOADER
    ========================================================================== */
@@ -2106,12 +2109,10 @@ section:has(.product-swiper) {
 .product-page-rating-badge { background: #388e3c; color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; margin-right: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 .product-page-rating-badge i { font-size: 10px; margin-left: 4px; }
 .product-page-price { margin-bottom: 15px; border-bottom: 1px dashed #edf2f7; padding-bottom: 15px; }
-.product-page-current-price { font-size: 2.2rem; font-weight: 800; color: #1a202c; margin-right: 8px; line-height: 1; }
-@media (max-width: 575px) { .product-page-current-price { font-size: 1.8rem; } }
-.product-page-original-price { font-size: 1.2rem; color: #94a3b8; text-decoration: line-through; text-decoration-thickness: 1.5px; font-weight: 600; margin-right: 8px; }
-.badge-discount-save { color: #ef4444; font-size: 15px; font-weight: 700; margin-left: 2px; letter-spacing: 0.2px; }
-@media (max-width: 575px) { .badge-discount-save { font-size: 13px; } }
-.product-page-tax-info { font-size: 13px; color: #0d9488; font-weight: 600; }
+.product-page-current-price { font-size: 1.7rem; font-weight: 800; color: #2e6a39; margin-right: 8px; line-height: 1; }
+.product-page-original-price { font-size: 1rem; color: #94a3b8; text-decoration: line-through; text-decoration-thickness: 1.5px; font-weight: 500; margin-right: 12px; }
+.badge-discount-save { background: rgba(239, 68, 68, 0.08); color: #ef4444; padding: 4px 10px; border-radius: 50px; font-size: 12px; font-weight: 700; border: 1px solid rgba(239, 68, 68, 0.15); display: inline-flex; align-items: center; transform: translateY(-3px); }
+.product-page-tax-info { font-size: 12px; color: #64748b; font-weight: 500; }
 .product-page-attributes { margin-bottom: 15px; }
 .custom-size-selector-container { display: flex; flex-wrap: wrap; gap: 8px; }
 .custom-size-radio { display: none; }
